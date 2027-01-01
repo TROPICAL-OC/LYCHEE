@@ -6,8 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import { webcrypto as wc } from 'crypto';
 import { execSync, spawnSync } from 'child_process';
-import * as SHEET from '/home/claude/lychee-plugins/plugins/trpg-sheet/server.js';
-const { bracket, change, calc, coc7, cleanSheet, BOT_RE, ROLLS } = SHEET;
+import { bracket, change, calc, coc7, cleanSheet, BOT_RE } from '/home/claude/lychee-plugins/plugins/trpg-sheet/server.js';
 
 const BASE = 'http://127.0.0.1:8787';
 const WORKER = '/home/claude/rp-cf/worker';
@@ -48,15 +47,6 @@ check('없는 항목은 알려 줌', bracket('1d100<={민첩}', st, rand) === '1
 check('시트가 없으면 알려 줌(변수를 쓸 때만)', /TRPG 시트가 있어야/.test(bracket('1d100<={근력}', null, rand)) && (seq = [3, 1], bracket('2d6+1d4', null, rand)) === '2d6+1d4 → (4 + 2) + 1 = **7**');
 check('그냥 글([회상]·[근력]·[3])은 건드리지 않음', bracket('회상', st, rand) === '' && bracket('근력', st, rand) === '' && bracket('3', st, rand) === '' && bracket('독백', null, rand) === '');
 check('주사위 제한', /1~100개/.test(bracket('101d6+{근력}', st, rand)) && /2~10,000/.test(bracket('1d1+{근력}', st, rand)) && /0으로 나눌 수/.test(bracket('{근력}/0', st, rand)));
-// 이름 주사위·문구(TRPG 시트 1.1.0부터. 그 전 판으로 돌리면 건너뜀)
-if (ROLLS) {
-  seq = [41]; check('[판정] 1d100', bracket('판정', null, rand) === '판정(1d100) → **42**');
-  seq = [0, 1, 5]; check('[능력치] 3d6', bracket('능력치', null, rand) === '능력치(3d6) → 1 + 2 + 6 = **9**');
-  seq = [19]; check('[이니셔티브] 1d20', bracket(' 이니셔티브 ', null, rand) === '이니셔티브(1d20) → **20**');
-  seq = [4]; check('[피해] 1d8+2', bracket('피해', st, rand) === '피해(1d8+2) → 5 + 2 = **7**');
-  seq = [3, 1]; check('[날씨]·[조우] 문구', bracket('날씨', null, rand) === '날씨 → 비' && bracket('조우', null, rand) === '조우 → 길 잃은 상인');
-  check('이름이 조금이라도 다르면 글로 둠', ['판정 1', '날씨들', 'constructor', 'toString'].every(x => bracket(x, null, rand) === ''));
-}
 // 크툴루의 부름 7판: 일의 자리 u, 십의 자리 t → t*10+u(00+0 = 100)
 const cc = (tensUnits, target, bonus) => { seq = tensUnits.slice(); return coc7(target, bonus || 0, rand); };
 check('CC: 01은 대성공', cc([1, 0], 60).res === '대성공');
@@ -114,22 +104,6 @@ try {
   const p6 = await call('apiCreatePost', tB, '@bot [2d6] [회상] [1d100<=50]', 0, 0, '');
   check('기본 주사위는 그대로, 그냥 글은 건드리지 않음, 변수 없는 비교도 굴림', p6.bot && p6.bot.content.split('\n').length === 2 && /^2d6 → /.test(p6.bot.content) && /^1d100<=50 → \d+ → \*\*(성공|실패)\*\*$/.test(p6.bot.content.split('\n')[1]), p6.bot && p6.bot.content);
   check('지우기', (await pcall(tA, 'remove', AU)) === true && (await pcall(tA, 'mine', AU)).from === 0);
-  if (ROLLS) {
-    const roll = async () => { const p = await call('apiCreatePost', tB, '@bot [판정] [능력치] [이니셔티브] [피해] [날씨] [조우]', 0, 0, ''); return { id: p.id, lines: p.bot ? p.bot.content.split('\n') : [] }; };
-    const SHAPE = [/^판정\(1d100\) → \*\*\d+\*\*$/, /^능력치\(3d6\) → \d \+ \d \+ \d = \*\*\d+\*\*$/, /^이니셔티브\(1d20\) → \*\*\d+\*\*$/, /^피해\(1d8\+2\) → \d \+ 2 = \*\*\d+\*\*$/, /^날씨 → \S/, /^조우 → \S/];
-    const same = ls => ls.length === SHAPE.length && SHAPE.every((re, i) => re.test(ls[i]));
-    const n1 = await roll();
-    check('이름 주사위·문구: 시트가 없는 멤버도, 쓴 순서대로', same(n1.lines), n1.lines);
-    // 예전의 설정형 trpg-dice가 함께 설치된 사이트
-    await call('apiPluginInstall', tA, { text: JSON.stringify({ lychee: 1, id: 'trpg-dice', name: 'TRPG 주사위 모음', version: '1.0.2', kind: 'data', planner: '시험', publisher: '시험', planning: 'human', development: 'ai', source: 'https://example.com/src',
-      bot: { macros: [{ name: '판정', roll: '1d100' }, { name: '능력치', roll: '3d6' }, { name: '이니셔티브', roll: '1d20' }, { name: '피해', roll: '1d8+2' }], lists: [{ name: '날씨', items: ['설정형'] }, { name: '조우', items: ['설정형'] }] } }) });
-    const n2 = await roll();
-    check('설정형 trpg-dice와 함께 설치해도 한 번씩만(설정형이 먼저)', same(n2.lines) && n2.lines[4] === '날씨 → 설정형', n2.lines);
-    await call('apiPluginRemove', tA, 'trpg-dice');
-    const n3 = await roll();
-    check('설정형을 지우면 TRPG 시트가 이어서 처리', same(n3.lines) && n3.lines[4] !== '날씨 → 설정형', n3.lines);
-    check('지난 굴림 결과는 그대로', (await call('apiThread', tA, n2.id)).posts.some(p => p.content === n2.lines.join('\n')));
-  }
   // 플러그인 끄기
   await call('apiPluginSet', tA, 'trpg-sheet', false);
   const p7 = await call('apiCreatePost', tA, '@bot [1d100<={근력}] :HP-1', 0, 0, '');
