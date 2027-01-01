@@ -814,6 +814,7 @@ git push -u origin main
 | `UPSTREAM` | 업데이트 받기와 새 버전 알림이 참조하는 원본 저장소 주소 |
 | `package.json` | 배포 명령과 배포 도구 버전 |
 | `README.md` | 설명서(설치 버튼 포함) |
+| `CONTRIBUTING.md` | 오류 제보와 PR 보내기 안내 |
 | `LICENSE` | 라이선스 원문(GNU GPL 3.0) |
 
 ## 14. 기능 안내
