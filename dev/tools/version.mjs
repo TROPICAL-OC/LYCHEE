@@ -1,6 +1,7 @@
 // 리치 본체의 버전(src/version.js)을 올립니다. 설치한 사이트는 이 번호를 원본 저장소의 것과 비교해 새 버전을 알립니다(src/update.js).
 // 본체 파일의 내용이 바뀌었을 때만 번호가 바뀝니다(오늘 날짜, 같은 날 다시 올리면 .2, .3 …).
 // 사용: node dev/tools/version.mjs           번호 올리기(npm run site가 마지막에 실행)
+//       node dev/tools/version.mjs --keep    번호는 두고 내용 해시만 고침(npm run site -- --keep). 설치한 사이트에 새 버전 알림이 뜨지 않음
 //       node dev/tools/version.mjs --check   올려야 하는데 올리지 않았으면 오류로 끝남
 import fs from 'node:fs';
 import path from 'node:path';
@@ -47,8 +48,9 @@ if (have.length === 1 && hashes.length === 1 && hashes[0] === hash) {
   process.exit(1);
 } else {
   const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10).split('-').map(Number).join('.'); // 한국 날짜
-  let v = today;
-  if (last && cmp(today, last) <= 0) {
+  const keep = process.argv.includes('--keep') && last;
+  let v = keep ? last : today;
+  if (!keep && last && cmp(today, last) <= 0) {
     const n = nums(last);
     v = [n[0], n[1] || 0, n[2] || 0, (n[3] || 1) + 1].join('.');
   }
@@ -57,5 +59,5 @@ if (have.length === 1 && hashes.length === 1 && hashes[0] === hash) {
 export const VERSION = '${v}';
 // 내용 해시: ${hash}
 `);
-  console.log('버전: ' + (last || '없음') + ' → ' + v);
+  console.log(keep ? '버전 번호는 그대로 두고 해시만 고침: ' + v : '버전: ' + (last || '없음') + ' → ' + v);
 }

@@ -85,7 +85,7 @@ function normalizeTheme(raw) {
   const b = ty.body || {}, u = ty.ui || {}, d = ty.display || {};
   out.type = {
     body: { font: fontOk(b.font) || 'gowun-batang', size: num(b.size, 12, 26, 16.5), line: num(b.line, 1.1, 2.6, 1.75), track: num(b.track, -0.1, 0.3, 0) },
-    ui: { font: fontOk(u.font) || 'ibm-plex', size: num(u.size, 12, 20, 15), track: num(u.track, -0.05, 0.15, 0) },
+    ui: { font: fontOk(u.font) || 'noto-sans', size: num(u.size, 12, 20, 15), track: num(u.track, -0.05, 0.15, 0) },
     display: { font: fontOk(d.font) || 'gowun-batang' },
   };
   const sh = t.shape || {};

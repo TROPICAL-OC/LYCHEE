@@ -23,7 +23,7 @@ node dev/tools/build-site.js               # 리치 lite 화면(dev/site/)
 
 `public/`의 화면 파일은 직접 고치지 말고 `dev/src/`를 고친 뒤 다시 만드세요. 다시 만들지 않으면 다음에 만들 때 직접 고친 내용이 사라집니다.
 
-`src/`, `migrations/`, `tools/`만 고쳤을 때도 `npm run site`를 실행합니다. 설치한 사이트는 버전 번호로 새 버전을 확인하므로, 번호를 올리지 않으면 새 버전 알림이 나타나지 않습니다. 본체 파일이 그대로면 번호도 그대로입니다. 병합 충돌로 `src/version.js`에 번호가 둘 남았으면 그대로 두고 `npm run site`를 실행하면 됩니다. 번호를 올렸는지는 `node dev/tools/version.mjs --check`로 확인합니다.
+`src/`, `migrations/`, `tools/`만 고쳤을 때도 `npm run site`를 실행합니다. 설치한 사이트는 버전 번호로 새 버전을 확인하므로, 번호를 올리지 않으면 새 버전 알림이 나타나지 않습니다. 본체 파일이 그대로면 번호도 그대로입니다. 알림을 띄우지 않을 작은 변경은 `npm run site -- --keep`으로 번호를 그대로 둡니다. 이 변경은 [업데이트 받기]를 실행하거나 다음 버전을 받을 때 함께 들어갑니다. 병합 충돌로 `src/version.js`에 번호가 둘 남았으면 그대로 두고 `npm run site`를 실행하면 됩니다. 번호를 올렸는지는 `node dev/tools/version.mjs --check`로 확인합니다.
 
 만들 때 `app.js`와 `style.css`는 공백·주석을 빼고 크기를 줄입니다. 모듈을 묶고 크기를 줄이는 데 쓰는 esbuild는 저장소 맨 위에서 `npm install`을 하면 wrangler와 함께 설치됩니다. esbuild가 없으면 만들 수 없습니다.
 

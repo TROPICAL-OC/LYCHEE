@@ -8,9 +8,9 @@ export const BUILTIN_FONTS = {
   'nanum-myeongjo': { name: '나눔명조', stack: "'Nanum Myeongjo'", gf: 'Nanum+Myeongjo:wght@400;700;800', serif: true },
   'nanum-gothic': { name: '나눔고딕', stack: "'Nanum Gothic'", gf: 'Nanum+Gothic:wght@400;700;800' },
   'noto-serif': { name: '본명조 (Noto Serif KR)', stack: "'Noto Serif KR'", gf: 'Noto+Serif+KR:wght@400;600;700', serif: true },
-  'noto-sans': { name: '본고딕 (Noto Sans KR)', stack: "'Noto Sans KR'", gf: 'Noto+Sans+KR:wght@400;500;700' },
+  'noto-sans': { name: '본고딕 (Noto Sans KR)', stack: "'Noto Sans KR'", gf: 'Noto+Sans+KR:wght@400;500;700', loaded: true },
   'hahmlet': { name: '함렛', stack: "'Hahmlet'", gf: 'Hahmlet:wght@400;600;700', serif: true },
-  'ibm-plex': { name: 'IBM Plex Sans KR', stack: "'IBM Plex Sans KR'", gf: 'IBM+Plex+Sans+KR:wght@400;500;600', loaded: true },
+  'ibm-plex': { name: 'IBM Plex Sans KR', stack: "'IBM Plex Sans KR'", gf: 'IBM+Plex+Sans+KR:wght@400;500;600' },
   'song-myung': { name: '송명', stack: "'Song Myung'", gf: 'Song+Myung', serif: true },
   'nanum-pen': { name: '나눔손글씨 펜', stack: "'Nanum Pen Script'", gf: 'Nanum+Pen+Script' },
   'system': { name: '기기 기본 글꼴', stack: 'system-ui, -apple-system' },
@@ -49,7 +49,7 @@ export const THEME_DEFAULT = {
   v: 1, preset: 'auto', colors: null, colors2: null, scheme: '', siteTitle: '', showTitle: true, logoUrl: '', icons: null,
   bg: { url: '', urlDark: '', fit: 'cover', fixed: true, dim: 0, panel: 100 }, // urlDark: 어두운 화면 이미지(비우면 url을 같이 씀)
   fonts: [],
-  type: { body: { font: 'gowun-batang', size: 16.5, line: 1.75, track: 0 }, ui: { font: 'ibm-plex', size: 15, track: 0 }, display: { font: 'gowun-batang' } },
+  type: { body: { font: 'gowun-batang', size: 16.5, line: 1.75, track: 0 }, ui: { font: 'noto-sans', size: 15, track: 0 }, display: { font: 'gowun-batang' } },
   shape: { round: 100 }, // 모서리 둥글기(%): 0 각지게, 100 리치 기본, 200 두 배
 };
 /** 모서리 둥글기 배율(0~2). 값이 없거나 이상하면 1 */
