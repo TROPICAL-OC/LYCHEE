@@ -29,8 +29,15 @@ const get = (...a) => new Promise(res => {
   p.on('close', status => res({ status, stdout, stderr }));
 });
 
-// ── 카탈로그 흉내(예제 플러그인 저장소를 그대로) ──
+// ── 카탈로그 흉내(예제 플러그인 저장소에 시험용 설정형 하나를 더함) ──
+const DATA = { lychee: 1, id: 'zz-data', name: '시험 설정형', version: '1.0.0', kind: 'data', planner: '시험', publisher: '시험', planning: 'human', development: 'ai', source: 'https://example.com/src', bot: { macros: [{ name: '시험판정', roll: '1d100' }] } };
 const srv = http.createServer((req, res) => {
+  if (req.url === '/plugins/zz-data/plugin.json') { res.writeHead(200); res.end(JSON.stringify(DATA)); return; }
+  if (req.url === '/index.json') {
+    const j = JSON.parse(fs.readFileSync(path.join(CATALOG_DIR, 'index.json'), 'utf8'));
+    j.plugins.push({ id: DATA.id, name: DATA.name, version: DATA.version, kind: 'data', path: 'plugins/zz-data' });
+    res.writeHead(200); res.end(JSON.stringify(j)); return;
+  }
   const f = path.join(CATALOG_DIR, decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, ''));
   if (!f.startsWith(CATALOG_DIR) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
   res.writeHead(200); res.end(fs.readFileSync(f));
@@ -47,7 +54,7 @@ try {
   check('폴더 주소로 받기(link-preview)', r.status === 0 && fs.existsSync(path.join(PDIR, 'link-preview', 'client.js')) && /권한: network/.test(r.stdout), r.stderr || r.stdout);
   r = await get('poll', CAT);
   check('같은 id를 다시 받으면 새 판으로 바꿈', r.status === 0 && /새 버전으로 업데이트했습니다/.test(r.stdout));
-  r = await get('trpg-dice', CAT);
+  r = await get('zz-data', CAT);
   check('설정형은 사이트 설정에서 설치하라고 안내', r.status !== 0 && /설정형 플러그인/.test(r.stderr), r.stderr);
   r = await get('nope-nope', CAT);
   check('카탈로그에 없는 id', r.status !== 0 && /카탈로그에 'nope-nope'/.test(r.stderr), r.stderr);

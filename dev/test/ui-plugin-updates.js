@@ -30,6 +30,18 @@ const bump = (id, v) => {
 (async () => {
   fs.rmSync(CAT_DIR, { recursive: true, force: true });
   fs.cpSync('/home/claude/lychee-plugins', CAT_DIR, { recursive: true });
+  // 공식 모음에는 설정형이 없으므로 시험용 설정형 둘을 카탈로그에 더합니다
+  const INFO = { lychee: 1, version: '1.0.0', kind: 'data', planner: '시험', publisher: '시험', planning: 'human', development: 'ai', source: 'https://example.com/src' };
+  const idx0 = JSON.parse(fs.readFileSync(path.join(CAT_DIR, 'index.json'), 'utf8'));
+  for (const m of [
+    { ...INFO, id: 'my-dice', name: '시험 주사위', bot: { macros: [{ name: '판정', roll: '1d100' }] } },
+    { ...INFO, id: 'my-themes', name: '시험 테마', themes: [{ id: 'a', name: '가', colors: { bg: '#f9eef1', surface: '#ffffff', ink: '#3a2a30', muted: '#8a6f78', accent: '#c2577a', rule: '#eedbe1' } }] },
+  ]) {
+    fs.mkdirSync(path.join(CAT_DIR, 'plugins', m.id), { recursive: true });
+    fs.writeFileSync(path.join(CAT_DIR, 'plugins', m.id, 'plugin.json'), JSON.stringify(m));
+    idx0.plugins.push({ id: m.id, name: m.name, version: m.version, kind: 'data', path: 'plugins/' + m.id });
+  }
+  fs.writeFileSync(path.join(CAT_DIR, 'index.json'), JSON.stringify(idx0));
   const srv = http.createServer((req, res) => {
     const f = path.join(CAT_DIR, decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, ''));
     if (!f.startsWith(CAT_DIR) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
@@ -47,17 +59,17 @@ const bump = (id, v) => {
   const tA = await signup('johndoe', 'pw-johndoe-1');
   await signup('janedoe', 'pw-janedoe-1');
   await api('apiPluginSetCatalog', tA, CAT);
-  await api('apiPluginInstall', tA, { url: 'http://127.0.0.1:8795/plugins/trpg-dice/plugin.json' });
-  await api('apiPluginInstall', tA, { text: fs.readFileSync(path.join(CAT_DIR, 'plugins/lychee-themes/plugin.json'), 'utf8') });
+  await api('apiPluginInstall', tA, { url: 'http://127.0.0.1:8795/plugins/my-dice/plugin.json' });
+  await api('apiPluginInstall', tA, { text: fs.readFileSync(path.join(CAT_DIR, 'plugins/my-themes/plugin.json'), 'utf8') });
 
   let u = await api('apiPluginUpdates', tA);
   check('새 판이 없으면 빈 목록', u.catalog === CAT && u.updates.length === 0, u);
   bump('dday', '2.0.0');
-  bump('trpg-dice', '1.10.0');
-  bump('lychee-themes', '1.0.0-beta'); // 숫자가 아닌 판: 다르면 새 판으로
+  bump('my-dice', '1.10.0');
+  bump('my-themes', '1.0.0-beta'); // 숫자가 아닌 판: 다르면 새 판으로
   u = await api('apiPluginUpdates', tA);
   const by = Object.fromEntries(u.updates.map(x => [x.id, x]));
-  check('새 판 찾기(코드형·설정형, 1.10.0 > 1.0.0)', by.dday && by.dday.kind === 'code' && by.dday.installed === DV && by.dday.latest === '2.0.0' && by['trpg-dice'] && by['trpg-dice'].latest === '1.10.0' && by['lychee-themes'], u);
+  check('새 판 찾기(코드형·설정형, 1.10.0 > 1.0.0)', by.dday && by.dday.kind === 'code' && by.dday.installed === DV && by.dday.latest === '2.0.0' && by['my-dice'] && by['my-dice'].latest === '1.10.0' && by['my-themes'], u);
   bump('dday', '0.9.0');
   check('카탈로그 판이 더 낮으면 새 판 아님', !(await api('apiPluginUpdates', tA)).updates.some(x => x.id === 'dday'));
   bump('dday', '2.0.0');
@@ -74,16 +86,16 @@ const bump = (id, v) => {
   check('플러그인 화면: 새 버전이 있는 플러그인 수', /3개/.test(await A.textContent('.pl-update-sum')));
   check('코드형: 새 버전과 Actions 안내(단추 없음)', /새 버전 2\.0\.0/.test(await A.textContent('[data-pl="dday"] .pl-update')) && new RegExp('지금 ' + DVre).test(await A.textContent('[data-pl="dday"] .pl-update')) && /플러그인 모두 업데이트/.test(await A.textContent('[data-pl="dday"] .pl-update')) && !(await A.$('[data-pl="dday"] [data-pl-update]')));
   await A.screenshot({ path: SHOTS + '/pl-updates.png', fullPage: true });
-  await A.click('[data-pl="trpg-dice"] [data-pl-update]');
+  await A.click('[data-pl="my-dice"] [data-pl-update]');
   await A.waitForFunction(() => /2개/.test((document.querySelector('.pl-update-sum') || {}).textContent || ''));
-  check('설정형: [업데이트]로 바로 새 판', !(await A.$('[data-pl="trpg-dice"] .pl-update')) && /1\.10\.0/.test(await A.textContent('[data-pl="trpg-dice"] .pl-ver')));
-  await A.click('[data-pl="lychee-themes"] [data-pl-update]');
+  check('설정형: [업데이트]로 바로 새 판', !(await A.$('[data-pl="my-dice"] .pl-update')) && /1\.10\.0/.test(await A.textContent('[data-pl="my-dice"] .pl-ver')));
+  await A.click('[data-pl="my-themes"] [data-pl-update]');
   await A.waitForFunction(() => /1개/.test((document.querySelector('.pl-update-sum') || {}).textContent || ''));
   const lst = await api('apiPlugins', tA);
-  check('파일로 올린 설정형도 카탈로그 주소로 업데이트(이후 다시 받기 가능)', lst.data.find(x => x.id === 'lychee-themes').version === '1.0.0-beta' && /lychee-themes\/plugin\.json$/.test(lst.data.find(x => x.id === 'lychee-themes').src));
+  check('파일로 올린 설정형도 카탈로그 주소로 업데이트(이후 다시 받기 가능)', lst.data.find(x => x.id === 'my-themes').version === '1.0.0-beta' && /my-themes\/plugin\.json$/.test(lst.data.find(x => x.id === 'my-themes').src));
   await A.click('[data-pl-cat-load]');
   await A.waitForSelector('[data-pl-cat="dday"]');
-  check('카탈로그 목록: 설치한 판과 새 버전 있음', new RegExp('설치됨\\(지금 ' + DVre + '\\) · 새 버전 있음').test(await A.textContent('[data-pl-cat="dday"]')) && /^설치됨$/.test((await A.textContent('[data-pl-cat="trpg-dice"] .pl-acts')).trim()));
+  check('카탈로그 목록: 설치한 판과 새 버전 있음', new RegExp('설치됨\\(지금 ' + DVre + '\\) · 새 버전 있음').test(await A.textContent('[data-pl-cat="dday"]')) && /^설치됨$/.test((await A.textContent('[data-pl-cat="my-dice"] .pl-acts')).trim()));
   // 기타 기능과 설정 목록은 같은 모양
   await A.goto(BASE + '#/extras'); await A.reload(); await A.waitForSelector('.extras-page .set-list button');
   const ex = await A.$eval('.extras-page .set-list button', e => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return [Math.round(r.left), Math.round(r.width), s.paddingLeft, s.paddingTop]; });
