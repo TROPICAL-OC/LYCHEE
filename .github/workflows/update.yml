@@ -1,0 +1,48 @@
+# 업데이트 받기: 원본 저장소의 새 버전을 이 저장소로 가져오거나, 마지막 업데이트를 되돌립니다.
+# 쓰는 법: 이 저장소 → Actions → '업데이트 받기' → Run workflow
+# 끝나면 Cloudflare가 자동으로 다시 배포합니다(1~3분).
+# 실제 동작은 tools/update.mjs에 있습니다. 그래서 이 파일은 한 번 넣으면 다시 바꾸지 않아도 됩니다.
+# 내 설정(wrangler.toml)과 작업 파일(.github)은 변경하지 않습니다. 원본 주소는 UPSTREAM 파일에 기록되어 있습니다.
+name: 업데이트 받기
+on:
+  workflow_dispatch:
+    inputs:
+      what:
+        description: 할 일
+        type: choice
+        options: [새 버전 받기, 마지막 업데이트 되돌리기, 검사 없이 새 버전 받기]
+        default: 새 버전 받기
+permissions:
+  contents: write
+concurrency: lychee-update
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - name: 실행
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          WHAT: ${{ inputs.what }}
+        run: |
+          set -e
+          tool=tools/update.mjs
+          if [ ! -f "$tool" ]; then
+            # 이 도구가 생기기 전의 버전이면 원본에서 받아 씁니다
+            src="$(head -n1 UPSTREAM | tr -d '[:space:]')"; src="${src%/}"; src="${src%.git}"
+            case "$src" in
+              https://github.com/*/*) raw="$src/raw/main/tools/update.mjs" ;;
+              https://gitlab.com/*/*) raw="$src/-/raw/main/tools/update.mjs" ;;
+              *) echo "UPSTREAM 파일에 원본 저장소 주소(https://github.com/…)가 없습니다."; exit 1 ;;
+            esac
+            tool="$RUNNER_TEMP/update.mjs"
+            curl -fsSL --retry 2 "$raw" -o "$tool"
+          fi
+          case "$WHAT" in
+            "마지막 업데이트 되돌리기") node "$tool" --back ;;
+            "검사 없이 새 버전 받기") node "$tool" --unchecked ;;
+            *) node "$tool" ;;
+          esac
+          git push origin HEAD

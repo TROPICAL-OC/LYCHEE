@@ -1,0 +1,15 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "코드 검사(ESLint)와 타입 검사(TypeScript). 사이트를 설치하거나 배포할 때는 쓰지 않아서 저장소 맨 위의 package.json과 나눠 둡니다",
+  "scripts": {
+    "lint": "cd ../.. && dev/lint/node_modules/.bin/eslint --config dev/lint/eslint.config.mjs .",
+    "types": "tsc -p tsconfig.json",
+    "types:proof": "node types-proof.mjs"
+  },
+  "devDependencies": {
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,127 @@
+# PR마다 자동으로 도는 시험(.github/workflows/check.yml → dev/test/ci.sh)
+# 한 줄에 하나: 이름|명령(시험 폴더에서 실행). 새 시험을 만들면 여기에 넣습니다.
+#
+# 아직 넣지 않은 시험
+# - 저장소에 없는 자료가 필요함: api3, ui-helper, ui-import-x, ui-media, ui-media2, link-preview-unit, site-check-unit, strike-unit, lite의 test-au-server·test-encryption
+# - lite 서버(dev/lite-harness/server.js)를 따로 띄워야 하는 화면 시험
+admin|./reset.sh && node admin.mjs
+api2|./reset.sh && node api2.mjs
+api|./reset.sh && node api.mjs
+app-api|R2=1 ./reset.sh && node app-api.mjs
+bot|./reset.sh && node bot.mjs
+bulk-save|SAVEMAX=7 ./reset.sh && node bulk-save.mjs
+code-plugins|./reset.sh && node code-plugins.mjs
+crypto-compat|./reset.sh && node crypto-compat.mjs
+dm-scope|ACCOUNTS=3 ./reset.sh && node dm-scope.mjs
+fields|./reset.sh && node fields.mjs
+forgot|./reset.sh && node forgot.mjs
+gamepack|./reset.sh && node gamepack.mjs
+import-feed|./reset.sh && node import-feed.mjs
+import-npc|./reset.sh && node import-npc.mjs
+insta|./reset.sh && node insta.mjs
+letter-notify|./reset.sh && node letter-notify.mjs
+letter|./reset.sh && node letter.mjs
+likes|./reset.sh && node likes.mjs
+lite-test-bot-plugins|cd ../../rp-sns/harness && node test-bot-plugins.js
+lite-test-fields|cd ../../rp-sns/harness && node test-fields.js
+lite-test-marks|cd ../../rp-sns/harness && node test-marks.js
+lite-test-notify-devices|cd ../../rp-sns/harness && node test-notify-devices.js
+lite-test-pins|cd ../../rp-sns/harness && node test-pins.js
+lite-test-prof-tabs|cd ../../rp-sns/harness && node test-prof-tabs.js
+lite-test-push-crypto|cd ../../rp-sns/harness && node test-push-crypto.js
+lite-test-round|cd ../../rp-sns/harness && node test-round.js
+lite-test-search|cd ../../rp-sns/harness && node test-search.js
+lite-test-security|cd ../../rp-sns/harness && node test-security.js
+lite-test-storage|cd ../../rp-sns/harness && node test-storage.js
+lite-test-story-lite|cd ../../rp-sns/harness && node test-story-lite.js
+marks|./reset.sh && node marks.mjs
+media-upgrade|R2=1 OLDDB=1 ./reset.sh && node media-upgrade.mjs
+media|R2=1 ./reset.sh && node media.mjs
+notify-devices|./reset.sh && node notify-devices.mjs
+npc|./reset.sh && node npc.mjs
+pins|./reset.sh && node pins.mjs
+plugin-guard|node plugin-guard.mjs
+plugin-update|./reset.sh && node plugin-update.mjs
+plugins|./reset.sh && node plugins.mjs
+poke|./reset.sh && node poke.mjs
+prev-version|./reset.sh && node prev-version.mjs
+restore|BKPART=4000 ./reset.sh && node restore.mjs
+sched-media|R2=1 ./reset.sh && node sched-media.mjs
+sched|./reset.sh && node sched.mjs
+search-index|SIDX=5,12,7,5 ./reset.sh && node search-index.mjs
+search-olddb|OLDDB=1 ./reset.sh && node search-olddb.mjs
+search|ACCOUNTS=3 ./reset.sh && node search.mjs
+security|./reset.sh && node security.mjs
+sw-notif|./reset.sh && node sw-notif.mjs
+theme-mine|./reset.sh && node theme-mine.mjs
+trpg-sheet|./reset.sh && node trpg-sheet.mjs
+ui-admin-site|./reset.sh && node ui-admin-site.js
+ui-admin|./reset.sh && node ui-admin.js
+ui-au-chip|./reset.sh && node ui-au-chip.js
+ui-au-move|./reset.sh && node ui-au-move.js
+ui-au-order|./reset.sh && node ui-au-order.js
+ui-avatar-thumb|./reset.sh && node ui-avatar-thumb.js
+ui-avatar-view|ACCOUNTS=4 ./reset.sh && node ui-avatar-view.js
+ui-back|./reset.sh && node ui-back.js
+ui-bot|./reset.sh && node ui-bot.js
+ui-brand-icons|./reset.sh && node ui-brand-icons.js
+ui-bulk-save|./reset.sh && node ui-bulk-save.js
+ui-code-plugins|./reset.sh && node ui-code-plugins.js
+ui-diary|./reset.sh && node ui-diary.js
+ui-dock-fit|./reset.sh && node ui-dock-fit.js
+ui-feed-fold|./reset.sh && node ui-feed-fold.js
+ui-feed-heads|./reset.sh && node ui-feed-heads.js
+ui-feed-order|./reset.sh && node ui-feed-order.js
+ui-fields|./reset.sh && node ui-fields.js
+ui-fonts|./reset.sh && node ui-fonts.js
+ui-forgot|./reset.sh && node ui-forgot.js
+ui-forms|./reset.sh && node ui-forms.js
+ui-gamepack|./reset.sh && node ui-gamepack.js
+ui-gone|./reset.sh && node ui-gone.js
+ui-home-start|./reset.sh && node ui-home-start.js
+ui-image-clear|./reset.sh && node ui-image-clear.js
+ui-import-discord|./reset.sh && node ui-import-discord.js
+ui-import-feed|./reset.sh && node ui-import-feed.js
+ui-import-npc|./reset.sh && node ui-import-npc.js
+ui-insta|./reset.sh && node ui-insta.js
+ui-letter|./reset.sh && node ui-letter.js
+ui-likes|./reset.sh && node ui-likes.js
+ui-live|./reset.sh && node ui-live.js
+ui-logo|./reset.sh && node ui-logo.js
+ui-marks|./reset.sh && node ui-marks.js
+ui-mobile-dock|./reset.sh && node ui-mobile-dock.js
+ui-mobile-home|./reset.sh && node ui-mobile-home.js
+ui-modal-spacing|./reset.sh && node ui-modal-spacing.js
+ui-notif-open|./reset.sh && node ui-notif-open.js
+ui-npc|./reset.sh && node ui-npc.js
+ui-offline|./reset.sh && node ui-offline.js
+ui-phone|./reset.sh && node ui-phone.js
+ui-pins|./reset.sh && node ui-pins.js
+ui-places|./reset.sh && node ui-places.js
+ui-plugin-catalogs|./reset.sh && node ui-plugin-catalogs.js
+ui-plugin-off|node ui-plugin-off.js
+ui-plugin-pages|./reset.sh && node ui-plugin-pages.js
+ui-plugin-updates|./reset.sh && node ui-plugin-updates.js
+ui-plugins|./reset.sh && node ui-plugins.js
+ui-poke|./reset.sh && node ui-poke.js
+ui-post-event|./reset.sh && node ui-post-event.js
+ui-prof-tabs|R2=1 ./reset.sh && node ui-prof-tabs.js
+ui-profile-plus|./reset.sh && node ui-profile-plus.js
+ui-push-prefs|./reset.sh && node ui-push-prefs.js
+ui-saved-book|./reset.sh && node ui-saved-book.js
+ui-sched|./reset.sh && node ui-sched.js
+ui-search|./reset.sh && node ui-search.js
+ui-settings|./reset.sh && node ui-settings.js
+ui-share-preview|./reset.sh && node ui-share-preview.js
+ui-sw-cache|./reset.sh && node ui-sw-cache.js
+ui-sw-hash|./reset.sh && node ui-sw-hash.js
+ui-theme-bgdark|./reset.sh && node ui-theme-bgdark.js
+ui-theme-legacy|./reset.sh && node ui-theme-legacy.js
+ui-theme-round|./reset.sh && node ui-theme-round.js
+ui-theme-scheme|./reset.sh && node ui-theme-scheme.js
+ui-thread-keep|./reset.sh && node ui-thread-keep.js
+ui-thread-read|./reset.sh && node ui-thread-read.js
+ui-trpg|./reset.sh && node ui-trpg.js
+ui-trpg-log|./reset.sh && node ui-trpg-log.js
+ui-version|./reset.sh && node ui-version.js
+update-tool|node update-tool.mjs

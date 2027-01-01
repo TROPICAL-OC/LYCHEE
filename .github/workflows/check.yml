@@ -1,0 +1,79 @@
+# 자동 검사: 리치를 고치는 PR마다 코드 검사와 시험을 돌립니다.
+# 원본 저장소에서만 돌고, 설치해서 쓰는 저장소에서는 아무 일도 하지 않습니다.
+name: 자동 검사
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  lint:
+    name: 코드 검사
+    if: github.repository == 'TROPICAL-OC/LYCHEE'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: 린터(ESLint)
+        run: npm --prefix dev/lint ci --no-audit --no-fund && npm --prefix dev/lint run lint
+      - name: 타입 검사(TypeScript)
+        run: npm --prefix dev/lint run types
+      - name: 일부러 틀린 코드를 타입 검사가 잡는지
+        run: npm --prefix dev/lint run types:proof
+      - name: 화면 파일과 버전 번호가 원본과 맞는지(npm run site를 했는지)
+        run: |
+          node dev/tools/version.mjs --check
+          npm ci --no-audit --no-fund
+          npm run site
+          git diff --exit-code || { echo "::error::npm run site를 실행한 뒤 바뀐 파일을 함께 올려 주세요."; exit 1; }
+  test:
+    name: 시험 ${{ matrix.shard }}
+    if: github.repository == 'TROPICAL-OC/LYCHEE'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: TROPICAL-OC/LYCHEE-PLUGIN
+          path: .plugins
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: 시험
+        env:
+          PLUGINS: ${{ github.workspace }}/.plugins
+          PW_VERSION: 1.63.0
+        run: dev/test/ci.sh ${{ matrix.shard }} 8
+  # main에 병합할 때 필수 검사로 걸 때는 이것 하나면 됩니다. 묶음 수나 다른 검사가 바뀌어도 이름을 바꾸지 마세요.
+  # 새 검사(job)를 만들면 needs에 넣습니다.
+  result:
+    name: 자동 검사 결과
+    needs: [lint, test]
+    if: always() && github.repository == 'TROPICAL-OC/LYCHEE'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 모든 검사가 통과했는지
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "결과: $RESULTS"
+          for r in $RESULTS; do [ "$r" = success ] || { echo "::error::통과하지 못한 검사가 있습니다."; exit 1; }; done
