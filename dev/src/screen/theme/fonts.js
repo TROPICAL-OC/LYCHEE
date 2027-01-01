@@ -35,13 +35,14 @@ export function fontFaceCss(f) {
   }).join('\n');
 }
 /** 고른 글꼴만 불러옵니다 */
-/** 기본 글꼴(고운바탕·IBM Plex Sans KR): 화면을 먼저 그리고 받습니다(글꼴 서버가 느려도 화면이 막히지 않게) */
+/** 기본 글꼴(고운바탕·본고딕): 화면을 먼저 그리고 받습니다(글꼴 서버가 느려도 화면이 막히지 않게) */
 export function loadBaseFonts() {
   const el = document.createElement('link');
   el.rel = 'stylesheet';
   el.href = 'https://fonts.googleapis.com/css2?' + Object.values(BUILTIN_FONTS).filter(f => f.loaded).map(f => 'family=' + f.gf).join('&') + '&display=swap';
   document.head.appendChild(el);
 }
+/** 글꼴 하나를 불러옵니다. 이번에 새로 붙인 것이면 그 요소를 돌려줌 */
 export function loadFont(key, t) {
   let el;
   let id;
@@ -70,4 +71,5 @@ export function loadFont(key, t) {
   }
   el.id = id;
   document.head.appendChild(el);
+  return el;
 }

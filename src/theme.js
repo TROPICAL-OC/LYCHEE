@@ -27,7 +27,7 @@ export function themeDefault() {
     fonts: [],
     type: {
       body: { font: 'gowun-batang', size: 16.5, line: 1.75, track: 0 },
-      ui: { font: 'ibm-plex', size: 15, track: 0 },
+      ui: { font: 'noto-sans', size: 15, track: 0 },
       display: { font: 'gowun-batang' },
     },
     shape: { round: 100 }, // 모서리 둥글기(%): 0 각지게, 100 리치 기본, 200 두 배

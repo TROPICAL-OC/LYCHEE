@@ -17,6 +17,7 @@ import { BOOK, BOOK_DEF, BOOK_STEPS, bookPrefs } from './prefs.js';
 import { pickedText, pickQuote } from './quote.js';
 import { openShareImage } from '../share/image-editor.js';
 import { copyText } from '../share/share.js';
+import { loadFont } from '../theme/fonts.js';
 import { SANS_FALLBACK, SERIF_FALLBACK } from '../theme/presets.js';
 
 // 글을 쓴 순서대로 이어 붙여 쪽으로 나눕니다(넓은 화면은 두 쪽 펼침). 날짜가 바뀌는 곳이 장(목차)입니다.
@@ -535,7 +536,11 @@ export async function openReader(rootId) {
   const start = () => rd.layout(saved.pos && typeof saved.pos.k === 'string' ? saved.pos : { frac: Number(saved.frac) || 0 });
   start();
   // 글꼴·이미지가 늦게 오면 쪽 수가 바뀌므로 한 번 더
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (el.isConnected) rd.layout(); });
+  const fit = () => { if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (el.isConnected) rd.layout(); }); };
+  fit();
+  // [고딕]의 글꼴은 처음부터 받아 두는 기본 글꼴이 아니므로 책을 열 때 받음
+  const sans = loadFont('ibm-plex');
+  if (sans) sans.addEventListener('load', () => requestAnimationFrame(fit), { once: true });
   $$('.rd-img', el).forEach(img => img.addEventListener('load', () => { if (el.isConnected) rd.onResize(); }, { once: true }));
   el.focus();
 }

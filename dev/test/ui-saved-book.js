@@ -151,6 +151,7 @@ const signup = async (handle, pw) => { const salt = nodeCrypto.randomBytes(16).t
   check('양쪽 정렬에서도 어절 단위로 줄바꿈', (await P.$eval('.rd-p', e => getComputedStyle(e).wordBreak)) === 'keep-all');
   await P.click('[data-pick="font"][data-v="sans"]');
   check('글꼴: 고딕', /IBM Plex Sans KR/.test(await P.$eval('.rd-flow', f => getComputedStyle(f).fontFamily)));
+  check('[고딕]의 글꼴을 받음', !!(await P.$('#font-ibm-plex')));
   await P.click('[data-pick="theme"][data-v="night"]');
   check('검정 바탕', (await P.$eval('.reader', e => e.dataset.theme)) === 'night' && (await P.$eval('.reader', e => getComputedStyle(e).backgroundColor)) === 'rgb(26, 26, 31)');
   await P.$eval('.rd-bright', e => { e.value = '50'; e.dispatchEvent(new Event('input', { bubbles: true })); });

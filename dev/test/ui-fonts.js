@@ -36,6 +36,27 @@ const face = (n, u) => `@font-face { font-family: '${n}'; src: ${u.map(x => `url
     await P.goto(BASE + hash);
     return P;
   };
+  // ── 0. 기본 글꼴: 화면은 본고딕. IBM Plex는 고른 사이트에서만 받음 ──
+  const look = async () => {
+    const P = await open('', '');
+    const asked = [];
+    P.on('request', r => { if (/fonts\.googleapis\.com/.test(r.url())) asked.push(r.url()); });
+    await P.reload();
+    await P.waitForSelector('#auth:not([hidden])');
+    await P.waitForTimeout(500);
+    const ui = await P.evaluate(() => getComputedStyle(document.body).fontFamily);
+    await P.context().close();
+    return { ui, asked: asked.join(' ') };
+  };
+  const first = await look();
+  check('처음 설치한 사이트의 화면 글꼴은 본고딕', /^"?Noto Sans KR/.test(first.ui) && /Noto\+Sans\+KR/.test(first.asked) && !/IBM/.test(first.asked), first);
+  const base = (await api('apiPublic')).theme;
+  check('본문·제목은 고운바탕 그대로', base.type.body.font === 'gowun-batang' && base.type.display.font === 'gowun-batang', base.type);
+  await api('apiSaveTheme', tA, Object.assign({}, base, { type: Object.assign({}, base.type, { ui: { font: 'ibm-plex', size: 15, track: 0 } }) }));
+  const plex = await look();
+  check('IBM Plex로 저장한 사이트는 그대로 나오고 글꼴도 받음', /^"?IBM Plex Sans KR/.test(plex.ui) && /IBM\+Plex\+Sans\+KR/.test(plex.asked), plex);
+  await api('apiSaveTheme', tA, base);
+
   const A = await open(tA, '#/siteadmin');
   await A.waitForSelector('[name=font-src]');
   const add = async (src, fam) => {
